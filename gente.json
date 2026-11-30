@@ -136,7 +136,7 @@
     "discoteca",
     "fiesta_casa"
    ],
-   "origen": "Spanish, Southern European"
+   "origen": "Spanish, Southern European, Caucasian, olive Mediterranean skin, European facial structure"
   },
   {
    "id": "nuria",
@@ -182,7 +182,7 @@
     "discoteca",
     "fiesta_casa"
    ],
-   "origen": "Spanish, Southern European, fair-skinned"
+   "origen": "Spanish, Southern European, fair-skinned, Caucasian, olive Mediterranean skin, European facial structure"
   },
   {
    "id": "alex",
@@ -228,7 +228,7 @@
     "sala_conciertos",
     "discoteca"
    ],
-   "origen": "Spanish, Southern European"
+   "origen": "Spanish, Southern European, Caucasian, olive Mediterranean skin, European facial structure"
   },
   {
    "id": "irene",
@@ -274,7 +274,7 @@
     "sala_conciertos",
     "discoteca"
    ],
-   "origen": "Spanish, Southern European"
+   "origen": "Spanish, Southern European, Caucasian, olive Mediterranean skin, European facial structure"
   },
   {
    "id": "pablo",
@@ -318,7 +318,7 @@
     "bar_dani",
     "mercado"
    ],
-   "origen": "Spanish, Southern European"
+   "origen": "Spanish, Southern European, Caucasian, olive Mediterranean skin, European facial structure"
   },
   {
    "id": "carmen",
@@ -365,7 +365,7 @@
     "mercado",
     "retiro"
    ],
-   "origen": "Spanish, Southern European"
+   "origen": "Spanish, Southern European, Caucasian, olive Mediterranean skin, European facial structure"
   },
   {
    "id": "hugo",
@@ -412,7 +412,7 @@
     "padel",
     "discoteca"
    ],
-   "origen": "Spanish, Southern European"
+   "origen": "Spanish, Southern European, Caucasian, olive Mediterranean skin, European facial structure"
   },
   {
    "id": "valentina",
@@ -553,7 +553,7 @@
     "discoteca",
     "fiesta_casa"
    ],
-   "origen": "Spanish, Southern European"
+   "origen": "Spanish, Southern European, Caucasian, olive Mediterranean skin, European facial structure"
   },
   {
    "id": "javi",
@@ -598,7 +598,7 @@
     "crossfit",
     "padel"
    ],
-   "origen": "Spanish, Southern European"
+   "origen": "Spanish, Southern European, Caucasian, olive Mediterranean skin, European facial structure"
   },
   {
    "id": "sofia",
@@ -642,7 +642,7 @@
     "protectora",
     "libreria"
    ],
-   "origen": "Spanish, Southern European, fair-skinned with freckles"
+   "origen": "Spanish, Southern European, fair-skinned with freckles, Caucasian, olive Mediterranean skin, European facial structure"
   },
   {
    "id": "martin",
@@ -686,7 +686,7 @@
     "libreria",
     "retiro"
    ],
-   "origen": "Uruguayan, European descent"
+   "origen": "Uruguayan, European descent, Caucasian, European facial structure"
   },
   {
    "id": "elena",
@@ -728,7 +728,7 @@
    "conocer_en": [
     "yoga"
    ],
-   "origen": "Spanish, Southern European"
+   "origen": "Spanish, Southern European, Caucasian, olive Mediterranean skin, European facial structure"
   },
   {
    "id": "raul",
@@ -773,7 +773,7 @@
     "parque_perros",
     "discoteca"
    ],
-   "origen": "Spanish, Southern European"
+   "origen": "Spanish, Southern European, Caucasian, olive Mediterranean skin, European facial structure"
   },
   {
    "id": "chloe",
@@ -819,7 +819,7 @@
     "discoteca",
     "fiesta_casa"
    ],
-   "origen": "French, Western European"
+   "origen": "French, Western European, Caucasian, European facial structure"
   },
   {
    "id": "bruno",
@@ -866,7 +866,7 @@
     "terraza",
     "discoteca"
    ],
-   "origen": "Spanish, Southern European"
+   "origen": "Spanish, Southern European, Caucasian, olive Mediterranean skin, European facial structure"
   },
   {
    "id": "ana",
@@ -909,7 +909,7 @@
     "protectora",
     "parque_perros"
    ],
-   "origen": "Spanish, Southern European"
+   "origen": "Spanish, Southern European, Caucasian, olive Mediterranean skin, European facial structure"
   },
   {
    "id": "tomas",
@@ -952,7 +952,7 @@
     "retiro",
     "mercado"
    ],
-   "origen": "Spanish, Southern European"
+   "origen": "Spanish, Southern European, Caucasian, olive Mediterranean skin, European facial structure"
   },
   {
    "id": "daniela",
@@ -1041,7 +1041,7 @@
     "rocodromo",
     "retiro"
    ],
-   "origen": "Basque Spanish, Southern European"
+   "origen": "Basque Spanish, Southern European, Caucasian, European facial structure"
   },
   {
    "id": "paula",
@@ -1089,7 +1089,7 @@
     "discoteca",
     "fiesta_casa"
    ],
-   "origen": "Spanish, Southern European"
+   "origen": "Spanish, Southern European, Caucasian, olive Mediterranean skin, European facial structure"
   },
   {
    "id": "mario",
@@ -1133,7 +1133,7 @@
     "parque_perros",
     "padel"
    ],
-   "origen": "Spanish, Southern European"
+   "origen": "Spanish, Southern European, Caucasian, olive Mediterranean skin, European facial structure"
   },
   {
    "id": "rocio",
@@ -1177,7 +1177,7 @@
     "bar_dani",
     "discoteca"
    ],
-   "origen": "Spanish Andalusian, Southern European, Mediterranean features"
+   "origen": "Spanish Andalusian, Southern European, Mediterranean features, Caucasian, olive Mediterranean skin, European facial structure"
   },
   {
    "id": "leo",
@@ -1223,7 +1223,7 @@
     "biblioteca",
     "libreria"
    ],
-   "origen": "Spanish, Southern European"
+   "origen": "Spanish, Southern European, Caucasian, olive Mediterranean skin, European facial structure"
   },
   {
    "id": "ines",
@@ -1268,7 +1268,7 @@
     "yoga",
     "retiro"
    ],
-   "origen": "Spanish, Southern European"
+   "origen": "Spanish, Southern European, Caucasian, olive Mediterranean skin, European facial structure"
   },
   {
    "id": "nico",
@@ -1314,7 +1314,7 @@
     "discoteca",
     "fiesta_casa"
    ],
-   "origen": "Argentinian, European descent"
+   "origen": "Argentinian, European descent, Caucasian, European facial structure"
   },
   {
    "id": "julia",
@@ -1357,7 +1357,7 @@
     "yoga",
     "retiro"
    ],
-   "origen": "Spanish, Southern European"
+   "origen": "Spanish, Southern European, Caucasian, olive Mediterranean skin, European facial structure"
   },
   {
    "id": "samuel",
@@ -1402,7 +1402,7 @@
     "gimnasio",
     "discoteca"
    ],
-   "origen": "Spanish, Southern European"
+   "origen": "Spanish, Southern European, Caucasian, olive Mediterranean skin, European facial structure"
   },
   {
    "id": "marisa",
@@ -1446,7 +1446,7 @@
     "mercado",
     "retiro"
    ],
-   "origen": "Spanish, Southern European"
+   "origen": "Spanish, Southern European, Caucasian, olive Mediterranean skin, European facial structure"
   },
   {
    "id": "oscar",
@@ -1488,7 +1488,7 @@
    "conocer_en": [
     "gimnasio"
    ],
-   "origen": "Spanish, Southern European"
+   "origen": "Spanish, Southern European, Caucasian, olive Mediterranean skin, European facial structure"
   },
   {
    "id": "yasmin",
@@ -1621,7 +1621,7 @@
     "biblioteca",
     "libreria"
    ],
-   "origen": "Spanish, Southern European, fair-skinned"
+   "origen": "Spanish, Southern European, fair-skinned, Caucasian, olive Mediterranean skin, European facial structure"
   },
   {
    "id": "diego",
@@ -1665,7 +1665,7 @@
     "padel",
     "discoteca"
    ],
-   "origen": "Spanish, Southern European"
+   "origen": "Spanish, Southern European, Caucasian, olive Mediterranean skin, European facial structure"
   },
   {
    "id": "bea",
@@ -1709,7 +1709,7 @@
     "retiro",
     "parque_perros"
    ],
-   "origen": "Spanish, Southern European, Mediterranean features"
+   "origen": "Spanish, Southern European, Mediterranean features, Caucasian, olive Mediterranean skin, European facial structure"
   }
  ]
 }

@@ -190,7 +190,7 @@ def actualizar_secreto(sid, saben=None, destapado=None):
 
 
 # ---------- Caras fijadas (la foto de perfil queda guardada para siempre) ----------
-VERSION_CARAS = 2  # las caras fijadas con una versión anterior (origen poco claro) se rehacen
+VERSION_CARAS = 3  # las caras fijadas con una versión anterior (origen poco claro) se rehacen
 def fijar_cara(personaje, semilla, imagen_bytes):
     import base64
     with _con() as con:

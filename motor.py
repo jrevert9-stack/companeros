@@ -249,7 +249,7 @@ def url_foto(p, escena, ancho=768, alto=1024, semilla_extra="", con_lugar=True, 
         fondo = (f" Location: {p['lugares'][clave]['escena']}, {mundo.momento_del_dia()[1]}"
                  f"{', weather: ' + clima[1] if clima else ''}.")
     prompt = f"{ESTILO_FOTO}. {_descripcion_fisica(p)} Scene: {escena}.{fondo}"
-    return _url_imagen(prompt, ancho, alto, semilla)
+    return _url_imagen(prompt, ancho, alto, semilla, [p])
 
 
 def _semilla(p, extra=""):
@@ -269,9 +269,19 @@ def _descripcion_fisica(p, nombre_en_prompt=False):
             f"{p.get('apariencia', '')}. Exact same face in every photo: {p.get('rasgos', '')}.{ropa}")
 
 
-def _url_imagen(prompt, ancho, alto, semilla):
+def _evitar(personas):
+    """Qué NO debe dibujar el generador. El modelo gratis actual (zimage) tiende a hacer caras asiáticas."""
+    evitar = "cartoon, anime, 3d render, illustration, deformed face, extra fingers, blurry, text, watermark, phone screen"
+    asiaticos = any(re.search(r"\b(Japanese|Chinese|Korean|Asian)\b", q.get("origen", "")) for q in personas)
+    if not asiaticos:
+        evitar += ", asian, east asian features, chinese, korean, japanese, monolid eyes"
+    return evitar
+
+
+def _url_imagen(prompt, ancho, alto, semilla, personas=()):
     return (f"https://image.pollinations.ai/prompt/{quote(prompt[:1800])}"
-            f"?model=flux&width={ancho}&height={alto}&seed={semilla}&nologo=true&safe=true")
+            f"?model=flux&width={ancho}&height={alto}&seed={semilla}&nologo=true&safe=true"
+            f"&negative_prompt={quote(_evitar(personas))}")
 
 
 def aspecto_usuario():
@@ -290,7 +300,7 @@ def url_foto_grupo(personas, escena, anfitrion, ancho=768, alto=1024, con_usuari
     prompt = (f"{ESTILO_FOTO}. Group of {len(personas) + (1 if con_usuario else 0)} friends. {gente}{yo} "
               f"Scene: {escena}. Location: {anfitrion['lugares'][clave]['escena']}, {mundo.momento_del_dia()[1]}"
               f"{', weather: ' + clima[1] if clima else ''}.")
-    return _url_imagen(prompt, ancho, alto, _semilla(anfitrion, extra or escena))
+    return _url_imagen(prompt, ancho, alto, _semilla(anfitrion, extra or escena), personas)
 
 
 # ---------- Descarga de imágenes (una a una, con caché en disco) ----------
@@ -340,8 +350,7 @@ def _destino(url, modo):
         return url
     modelo = MODELO_IMAGEN if modo == "clave_modelo" else "flux"
     return (url.replace("https://image.pollinations.ai/prompt/", "https://gen.pollinations.ai/image/")
-            .replace("model=flux", f"model={modelo}") + f"&key={os.getenv('POLLINATIONS_API_KEY')}"
-            + "&negative_prompt=" + quote(NEGATIVO_FOTO))
+            .replace("model=flux", f"model={modelo}") + f"&key={os.getenv('POLLINATIONS_API_KEY')}")
 
 
 def estado_imagenes():
@@ -410,7 +419,7 @@ ESTILO_RETRATO = ("Ultra-realistic portrait photograph, natural light, true-to-l
 
 def url_avatar(p, semilla=None):
     semilla = semilla if semilla is not None else _semilla(p)
-    return _url_imagen(f"{ESTILO_RETRATO}. {_descripcion_fisica(p)}", 320, 320, semilla)
+    return _url_imagen(f"{ESTILO_RETRATO}. {_descripcion_fisica(p)}", 320, 320, semilla, [p])
 
 
 _CARPETA_CARAS = Path(os.getenv("CARPETA_IMAGENES", "/tmp/companeros_img")) / "caras"
