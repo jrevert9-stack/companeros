@@ -192,7 +192,8 @@
         "suceso": "Prepara la inauguración de su cafetería y quiere que el usuario esté."
       }
     ],
-    "conocido_inicial": true
+    "conocido_inicial": true,
+    "origen": "Spanish, Southern European, Mediterranean features"
   },
   {
     "id": "marta",
@@ -370,7 +371,8 @@
         "suceso": "Le han ofrecido plaza fija en el hospital, pero en otra ciudad."
       }
     ],
-    "conocido_inicial": true
+    "conocido_inicial": true,
+    "origen": "Spanish, Southern European, Mediterranean features"
   },
   {
     "id": "kai",
@@ -545,7 +547,8 @@
         "suceso": "Duda si dejar su trabajo para dedicarse a su juego a tiempo completo."
       }
     ],
-    "conocido_inicial": true
+    "conocido_inicial": true,
+    "origen": "half Japanese half Spanish (mixed East Asian and European features)"
   },
   {
     "id": "dani",
@@ -709,7 +712,8 @@
         "suceso": "Ha terminado la canción y es sobre Lucía; no sabe si tocarla en público."
       }
     ],
-    "conocido_inicial": true
+    "conocido_inicial": true,
+    "origen": "Argentinian of Italian descent, European features"
   },
   {
     "id": "valeria",
@@ -827,6 +831,7 @@
         "suceso": "Descubre que el dirigible negro pertenece a alguien del consejo de la ciudad."
       }
     ],
-    "conocido_inicial": true
+    "conocido_inicial": true,
+    "origen": "Latin American (Mexican), Latina features"
   }
 ]

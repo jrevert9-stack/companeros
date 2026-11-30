@@ -116,6 +116,7 @@ def expandir(c):
         **c,
         "resumen": f"{c.get('profesion', '').capitalize()}. {c['personalidad'].split(',')[0]}.",
         "apariencia": f"{c['edad']}-year-old {'woman' if g == 'f' else 'man'}",
+        "origen": c.get("origen") or "Spanish, Southern European",
         "escritura": c.get("escritura") or c.get("estilo", ""),
         "saludo": c.get("saludo") or f"¡Hola! Soy {c['nombre']} 😊",
         "ciudad": MADRID, "mundo": c.get("mundo", "madrid"),
@@ -259,9 +260,13 @@ def _semilla(p, extra=""):
 
 
 def _descripcion_fisica(p, nombre_en_prompt=False):
+    """El ORIGEN va primero y muy claro: si no, el generador gratis tiende a inventarse otro tipo de cara."""
     ropa = f" Usually wears: {p['ropa']} (unless the location says otherwise)." if p.get("ropa") else ""
     quien = f"{p['nombre']}: " if nombre_en_prompt else ""
-    return (f"{quien}{p['apariencia']}. Exact same face in every photo: {p.get('rasgos', '')}.{ropa}")
+    persona = "woman" if p.get("genero") == "f" else "man"
+    origen = p.get("origen") or "Spanish, Southern European"
+    return (f"{quien}a {p.get('edad', 30)}-year-old {origen} {persona} ({origen} ethnicity). "
+            f"{p.get('apariencia', '')}. Exact same face in every photo: {p.get('rasgos', '')}.{ropa}")
 
 
 def _url_imagen(prompt, ancho, alto, semilla):
@@ -1671,7 +1676,8 @@ SITIOS POSIBLES: {", ".join(SITIOS)}
 Devuelve SOLO un array JSON, sin texto alrededor, con objetos así:
 {{"nombre":"...","edad":30,"genero":"f o m","profesion":"...","plantilla":"oficina|manana|noche|estudiante|autonomo|jubilado",
 "barrio":"...","trabajo":"una clave de SITIOS o null","aficiones":["clave de SITIOS","clave de SITIOS"],
-"personalidad":"...","estilo":"cómo habla","historia":"2-3 frases","rasgos":"rasgos físicos MUY concretos en inglés (cara, ojos, pelo, señas, complexión, altura)",
+"personalidad":"...","estilo":"cómo habla","historia":"2-3 frases","origen":"origen étnico en inglés, p. ej. Spanish, Southern European / Colombian, Latina / Moroccan",
+"rasgos":"rasgos físicos MUY concretos en inglés (cara, ojos, pelo, señas, complexión, altura)",
 "ropa":"ropa típica en inglés","relaciones":{{"id_existente":"qué son"}},"arco":["suceso de su vida 1","suceso 2","suceso 3"]}}
 {('LO QUE PIDE EL JUGADOR PARA ESTOS PERSONAJES: ' + deseo) if deseo else ''}
 Nada sexual. Personajes adultos (18+), realistas, con defectos y virtudes."""
@@ -1698,6 +1704,7 @@ Nada sexual. Personajes adultos (18+), realistas, con defectos y virtudes."""
                 "voz": random.choice(VOCES[g]), "tono": f"{random.randint(-12, 12):+d}Hz",
                 "personalidad": c.get("personalidad", ""), "estilo": c.get("estilo", ""),
                 "historia": c.get("historia", ""), "rasgos": c.get("rasgos", ""), "ropa": c.get("ropa", "casual clothes"),
+                "origen": c.get("origen") or "Spanish, Southern European",
                 "relaciones": {k: v for k, v in c.get("relaciones", {}).items() if k in todos},
                 "arco": [{"dia": d, "suceso": t} for d, t in zip([0, 6, 14], c.get("arco", []))],
                 "conocer_en": ([trabajo] if trabajo else []) + afi,

@@ -40,6 +40,8 @@ def _con():
     con.execute("CREATE TABLE IF NOT EXISTS mundo_eventos(id INTEGER PRIMARY KEY, mundo TEXT, texto TEXT, fecha TEXT)")
     con.execute("CREATE TABLE IF NOT EXISTS personajes_extra(id TEXT PRIMARY KEY, datos TEXT)")
     con.execute("CREATE TABLE IF NOT EXISTS caras(personaje TEXT PRIMARY KEY, semilla INTEGER, imagen TEXT, fecha TEXT)")
+    if "v" not in [c[1] for c in con.execute("PRAGMA table_info(caras)")]:
+        con.execute("ALTER TABLE caras ADD COLUMN v INTEGER")
     con.execute("CREATE TABLE IF NOT EXISTS vinculos(a TEXT, b TEXT, tipo TEXT, fecha TEXT, PRIMARY KEY(a, b))")
     con.execute("CREATE TABLE IF NOT EXISTS secretos(id INTEGER PRIMARY KEY, texto TEXT, sobre TEXT, saben TEXT, fecha TEXT, destapado INTEGER DEFAULT 0)")
     con.execute("CREATE TABLE IF NOT EXISTS estado(personaje TEXT PRIMARY KEY)")
@@ -188,18 +190,20 @@ def actualizar_secreto(sid, saben=None, destapado=None):
 
 
 # ---------- Caras fijadas (la foto de perfil queda guardada para siempre) ----------
+VERSION_CARAS = 2  # las caras fijadas con una versión anterior (origen poco claro) se rehacen
 def fijar_cara(personaje, semilla, imagen_bytes):
     import base64
     with _con() as con:
-        con.execute("INSERT OR REPLACE INTO caras(personaje, semilla, imagen, fecha) VALUES (?,?,?,?)",
-                    (personaje, int(semilla), base64.b64encode(imagen_bytes).decode(), _ahora()))
+        con.execute("INSERT OR REPLACE INTO caras(personaje, semilla, imagen, fecha, v) VALUES (?,?,?,?,?)",
+                    (personaje, int(semilla), base64.b64encode(imagen_bytes).decode(), _ahora(), VERSION_CARAS))
 
 
 def cara(personaje):
     """(semilla, bytes de la imagen) o None."""
     import base64
     with _con() as con:
-        fila = con.execute("SELECT semilla, imagen FROM caras WHERE personaje=?", (personaje,)).fetchone()
+        fila = con.execute("SELECT semilla, imagen FROM caras WHERE personaje=? AND v>=?",
+                           (personaje, VERSION_CARAS)).fetchone()
     return (fila[0], base64.b64decode(fila[1])) if fila else None
 
 
@@ -278,7 +282,7 @@ TABLAS = {"mensajes": ["personaje", "rol", "texto", "fecha"],
           "momentos": ["personaje", "texto", "fecha"],
           "mundo_eventos": ["mundo", "texto", "fecha"],
           "personajes_extra": ["id", "datos"],
-          "caras": ["personaje", "semilla", "imagen", "fecha"],
+          "caras": ["personaje", "semilla", "imagen", "fecha", "v"],
           "vinculos": ["a", "b", "tipo", "fecha"],
           "secretos": ["texto", "sobre", "saben", "fecha", "destapado"],
           "estado": ["personaje"] + list(CAMPOS_ESTADO)}

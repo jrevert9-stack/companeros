@@ -135,7 +135,8 @@
     "bar_dani",
     "discoteca",
     "fiesta_casa"
-   ]
+   ],
+   "origen": "Spanish, Southern European"
   },
   {
    "id": "nuria",
@@ -180,7 +181,8 @@
     "padel",
     "discoteca",
     "fiesta_casa"
-   ]
+   ],
+   "origen": "Spanish, Southern European, fair-skinned"
   },
   {
    "id": "alex",
@@ -225,7 +227,8 @@
     "rocodromo",
     "sala_conciertos",
     "discoteca"
-   ]
+   ],
+   "origen": "Spanish, Southern European"
   },
   {
    "id": "irene",
@@ -270,7 +273,8 @@
     "libreria",
     "sala_conciertos",
     "discoteca"
-   ]
+   ],
+   "origen": "Spanish, Southern European"
   },
   {
    "id": "pablo",
@@ -313,7 +317,8 @@
    "conocer_en": [
     "bar_dani",
     "mercado"
-   ]
+   ],
+   "origen": "Spanish, Southern European"
   },
   {
    "id": "carmen",
@@ -359,7 +364,8 @@
    "conocer_en": [
     "mercado",
     "retiro"
-   ]
+   ],
+   "origen": "Spanish, Southern European"
   },
   {
    "id": "hugo",
@@ -405,7 +411,8 @@
     "biblioteca",
     "padel",
     "discoteca"
-   ]
+   ],
+   "origen": "Spanish, Southern European"
   },
   {
    "id": "valentina",
@@ -452,7 +459,8 @@
     "sala_conciertos",
     "discoteca",
     "fiesta_casa"
-   ]
+   ],
+   "origen": "Colombian, Latina, mixed Latin American features"
   },
   {
    "id": "andres",
@@ -497,7 +505,8 @@
     "bar_dani",
     "mercado",
     "parque_perros"
-   ]
+   ],
+   "origen": "Venezuelan, Latino, mixed Latin American features"
   },
   {
    "id": "lola",
@@ -543,7 +552,8 @@
     "terraza",
     "discoteca",
     "fiesta_casa"
-   ]
+   ],
+   "origen": "Spanish, Southern European"
   },
   {
    "id": "javi",
@@ -587,7 +597,8 @@
    "conocer_en": [
     "crossfit",
     "padel"
-   ]
+   ],
+   "origen": "Spanish, Southern European"
   },
   {
    "id": "sofia",
@@ -630,7 +641,8 @@
    "conocer_en": [
     "protectora",
     "libreria"
-   ]
+   ],
+   "origen": "Spanish, Southern European, fair-skinned with freckles"
   },
   {
    "id": "martin",
@@ -673,7 +685,8 @@
    "conocer_en": [
     "libreria",
     "retiro"
-   ]
+   ],
+   "origen": "Uruguayan, European descent"
   },
   {
    "id": "elena",
@@ -714,7 +727,8 @@
    ],
    "conocer_en": [
     "yoga"
-   ]
+   ],
+   "origen": "Spanish, Southern European"
   },
   {
    "id": "raul",
@@ -758,7 +772,8 @@
     "sala_conciertos",
     "parque_perros",
     "discoteca"
-   ]
+   ],
+   "origen": "Spanish, Southern European"
   },
   {
    "id": "chloe",
@@ -803,7 +818,8 @@
     "terraza",
     "discoteca",
     "fiesta_casa"
-   ]
+   ],
+   "origen": "French, Western European"
   },
   {
    "id": "bruno",
@@ -849,7 +865,8 @@
     "rocodromo",
     "terraza",
     "discoteca"
-   ]
+   ],
+   "origen": "Spanish, Southern European"
   },
   {
    "id": "ana",
@@ -891,7 +908,8 @@
    "conocer_en": [
     "protectora",
     "parque_perros"
-   ]
+   ],
+   "origen": "Spanish, Southern European"
   },
   {
    "id": "tomas",
@@ -933,7 +951,8 @@
    "conocer_en": [
     "retiro",
     "mercado"
-   ]
+   ],
+   "origen": "Spanish, Southern European"
   },
   {
    "id": "daniela",
@@ -978,7 +997,8 @@
     "salsa",
     "gimnasio",
     "discoteca"
-   ]
+   ],
+   "origen": "Peruvian, Latina, Andean mestiza features"
   },
   {
    "id": "iker",
@@ -1020,7 +1040,8 @@
    "conocer_en": [
     "rocodromo",
     "retiro"
-   ]
+   ],
+   "origen": "Basque Spanish, Southern European"
   },
   {
    "id": "paula",
@@ -1067,7 +1088,8 @@
     "terraza",
     "discoteca",
     "fiesta_casa"
-   ]
+   ],
+   "origen": "Spanish, Southern European"
   },
   {
    "id": "mario",
@@ -1110,7 +1132,8 @@
    "conocer_en": [
     "parque_perros",
     "padel"
-   ]
+   ],
+   "origen": "Spanish, Southern European"
   },
   {
    "id": "rocio",
@@ -1153,7 +1176,8 @@
     "sala_conciertos",
     "bar_dani",
     "discoteca"
-   ]
+   ],
+   "origen": "Spanish Andalusian, Southern European, Mediterranean features"
   },
   {
    "id": "leo",
@@ -1198,7 +1222,8 @@
     "coworking",
     "biblioteca",
     "libreria"
-   ]
+   ],
+   "origen": "Spanish, Southern European"
   },
   {
    "id": "ines",
@@ -1242,7 +1267,8 @@
    "conocer_en": [
     "yoga",
     "retiro"
-   ]
+   ],
+   "origen": "Spanish, Southern European"
   },
   {
    "id": "nico",
@@ -1287,7 +1313,8 @@
     "parque_perros",
     "discoteca",
     "fiesta_casa"
-   ]
+   ],
+   "origen": "Argentinian, European descent"
   },
   {
    "id": "julia",
@@ -1329,7 +1356,8 @@
    "conocer_en": [
     "yoga",
     "retiro"
-   ]
+   ],
+   "origen": "Spanish, Southern European"
   },
   {
    "id": "samuel",
@@ -1373,7 +1401,8 @@
     "padel",
     "gimnasio",
     "discoteca"
-   ]
+   ],
+   "origen": "Spanish, Southern European"
   },
   {
    "id": "marisa",
@@ -1416,7 +1445,8 @@
    "conocer_en": [
     "mercado",
     "retiro"
-   ]
+   ],
+   "origen": "Spanish, Southern European"
   },
   {
    "id": "oscar",
@@ -1457,7 +1487,8 @@
    ],
    "conocer_en": [
     "gimnasio"
-   ]
+   ],
+   "origen": "Spanish, Southern European"
   },
   {
    "id": "yasmin",
@@ -1502,7 +1533,8 @@
     "biblioteca",
     "discoteca",
     "fiesta_casa"
-   ]
+   ],
+   "origen": "Moroccan-Spanish, North African features"
   },
   {
    "id": "gabriel",
@@ -1545,7 +1577,8 @@
     "terraza",
     "discoteca",
     "fiesta_casa"
-   ]
+   ],
+   "origen": "Afro-Cuban, Black Caribbean features"
   },
   {
    "id": "clara",
@@ -1587,7 +1620,8 @@
    "conocer_en": [
     "biblioteca",
     "libreria"
-   ]
+   ],
+   "origen": "Spanish, Southern European, fair-skinned"
   },
   {
    "id": "diego",
@@ -1630,7 +1664,8 @@
     "gimnasio",
     "padel",
     "discoteca"
-   ]
+   ],
+   "origen": "Spanish, Southern European"
   },
   {
    "id": "bea",
@@ -1673,7 +1708,8 @@
    "conocer_en": [
     "retiro",
     "parque_perros"
-   ]
+   ],
+   "origen": "Spanish, Southern European, Mediterranean features"
   }
  ]
 }
