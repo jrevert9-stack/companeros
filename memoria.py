@@ -296,7 +296,8 @@ import threading
 import time
 
 _DESCRIPCION_GIST = "Compañeros IA - partida guardada"
-_NUBE = {"gist_id": None, "guardando": False, "pendiente": False, "ultimo": 0, "estado": "sin configurar", "cargado": False}
+_NUBE = {"gist_id": None, "guardando": False, "pendiente": False, "ultimo": 0, "estado": "sin configurar",
+         "cargado": False, "listo": False}
 _CANDADO_NUBE = threading.Lock()
 
 
@@ -337,16 +338,15 @@ def cargar_de_nube():
     """Al arrancar: si la partida local está vacía (la app se reinició), la recupera de GitHub."""
     if _NUBE["cargado"] or not nube_activa():
         return False
-    _NUBE["cargado"] = True
     try:
         with _con() as con:
             hay = con.execute("SELECT COUNT(*) FROM mensajes").fetchone()[0]
         gid = _buscar_gist()
         if not gid:
-            _NUBE["estado"] = "✅ conectado (aún sin partida guardada)"
+            _NUBE.update(cargado=True, listo=True, estado="✅ conectado (aún sin partida guardada)")
             return False
         if hay:
-            _NUBE["estado"] = "✅ guardado automático activo"
+            _NUBE.update(cargado=True, listo=True, estado="✅ guardado automático activo")
             return False
         import requests
         g = _gh("GET", f"/gists/{gid}").json()
@@ -356,10 +356,12 @@ def cargar_de_nube():
             texto = requests.get(f["raw_url"], timeout=30).text
         if texto:
             importar(texto)
-            _NUBE["estado"] = "✅ partida recuperada de GitHub"
+            _NUBE.update(cargado=True, listo=True, estado="✅ partida recuperada de GitHub")
             return True
+        _NUBE.update(cargado=True, listo=True)
     except Exception as e:
-        _NUBE["estado"] = f"⚠️ no se pudo leer de GitHub ({e.__class__.__name__})"
+        # Importante: si no se pudo leer, NO se guarda nada (para no pisar tu partida con una vacía).
+        _NUBE["estado"] = f"⚠️ no se pudo leer tu partida de GitHub ({e.__class__.__name__}); lo reintento"
     return False
 
 
@@ -405,9 +407,53 @@ def guardar_en_nube():
 
 def guardar_si_hay_cambios():
     """Se llama en cada recarga de la app: si la partida ha cambiado desde el último guardado, se sube."""
-    if not nube_activa() or not DB.exists():
-        return
+    if not nube_activa() or not DB.exists() or not _NUBE.get("listo"):
+        return  # sin haber leído antes la partida de GitHub, nunca se guarda
+    with _con() as con:
+        if con.execute("SELECT COUNT(*) FROM mensajes").fetchone()[0] == 0:
+            return  # nunca subir una partida vacía
     mtime = DB.stat().st_mtime
     if mtime > _NUBE.get("mtime", 0):
         _NUBE["mtime"] = mtime
         guardar_en_nube()
+
+
+# ---------- Recuperar versiones anteriores (GitHub guarda todo el historial) ----------
+def versiones_nube(cuantas=40):
+    """[(version, fecha_utc)] de la más nueva a la más antigua."""
+    gid = _buscar_gist()
+    if not gid:
+        return []
+    r = _gh("GET", f"/gists/{gid}/commits", params={"per_page": cuantas})
+    r.raise_for_status()
+    return [(c["version"], c["committed_at"]) for c in r.json()]
+
+
+def leer_version(version):
+    import requests
+    gid = _buscar_gist()
+    g = _gh("GET", f"/gists/{gid}/{version}").json()
+    f = g["files"].get("partida.json", {})
+    texto = f.get("content", "")
+    if f.get("truncated") and f.get("raw_url"):
+        texto = requests.get(f["raw_url"], timeout=30).text
+    return texto
+
+
+def resumen_partida(texto):
+    """Cuánto hay en una partida guardada (para elegir cuál recuperar)."""
+    try:
+        d = json.loads(texto)
+        mensajes = d.get("mensajes", [])
+        gente = {(m["personaje"] if isinstance(m, dict) else m[0]) for m in mensajes}
+        relaciones = [e for e in d.get("estado", []) if isinstance(e, dict) and e.get("relacion") not in (None, "amistad")]
+        return {"mensajes": len(mensajes), "personas": len(gente), "relaciones": len(relaciones)}
+    except Exception:
+        return {"mensajes": 0, "personas": 0, "relaciones": 0}
+
+
+def restaurar_version(version):
+    texto = leer_version(version)
+    importar(texto)
+    _NUBE.update(cargado=True, listo=True, mtime=0)
+    guardar_en_nube()

@@ -37,6 +37,16 @@ if os.getenv("CLAVE_APP") and not ss.get("dentro"):
 if memoria.nube_activa():
     with st.spinner("Recuperando tu partida…"):
         memoria.cargar_de_nube()
+    if not memoria._NUBE.get("listo") and not ss.get("jugar_sin_recuperar"):
+        # No se pudo leer la partida de GitHub: mejor no jugar con una partida vacía
+        st.title("💬 Compañeros IA")
+        st.warning(f"No he podido recuperar tu partida guardada todavía. {memoria.estado_nube()}")
+        if st.button("🔄 Reintentar", type="primary", use_container_width=True):
+            st.rerun()
+        if st.button("Jugar igualmente sin recuperar (no recomendado)", use_container_width=True):
+            ss.jugar_sin_recuperar = True
+            st.rerun()
+        st.stop()
     memoria.guardar_si_hay_cambios()
 
 st.markdown("""<style>
@@ -157,6 +167,30 @@ with st.sidebar:
         else:
             st.warning("Guardado automático desactivado: añade GITHUB_TOKEN en Secrets (ver README). "
                        "Mientras tanto, descarga la partida de vez en cuando.")
+        if memoria.nube_activa():
+            st.markdown("**Recuperar una versión anterior**")
+            if st.button("🕘 Ver versiones guardadas", use_container_width=True):
+                try:
+                    ss.versiones = memoria.versiones_nube()
+                except Exception as e:
+                    st.error(f"No pude leer las versiones: {e}")
+            if ss.get("versiones"):
+                from datetime import datetime as _dt
+                def _fecha(v):
+                    d = _dt.fromisoformat(v[1].replace("Z", "+00:00")).astimezone(mundo.ZONA)
+                    return f"{mundo.DIAS[d.weekday()]} {d.day}/{d.month} a las {d:%H:%M}"
+                elegida = st.selectbox("Versión", ss.versiones, format_func=_fecha, key="version_elegida")
+                if st.button("🔍 ¿Qué hay en esta versión?", use_container_width=True):
+                    ss.resumen_version = (elegida[0], memoria.resumen_partida(memoria.leer_version(elegida[0])))
+                if ss.get("resumen_version") and ss.resumen_version[0] == elegida[0]:
+                    res = ss.resumen_version[1]
+                    st.write(f"{res['mensajes']} mensajes · {res['personas']} chats · {res['relaciones']} relaciones")
+                    if res["mensajes"] and st.button("♻️ Restaurar esta versión", type="primary", use_container_width=True):
+                        memoria.restaurar_version(elegida[0])
+                        for k in ("versiones", "resumen_version"):
+                            ss.pop(k, None)
+                        ss.avisos = ["♻️ Partida recuperada"]
+                        st.rerun()
         st.caption("Copia de seguridad manual:")
         st.download_button("⬇️ Descargar partida", memoria.exportar(), "partida.json", "application/json",
                            use_container_width=True)
