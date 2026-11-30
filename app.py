@@ -121,6 +121,7 @@ with st.sidebar:
         for nombre_c, estado_c in motor.estado_cerebros():
             st.write(f"- {nombre_c}: {estado_c}")
         st.caption(f"Último en responder: {motor.ESTADO_CEREBRO['ultimo'] or '—'}")
+        st.caption(f"Fotos: {motor.estado_imagenes()}")
     es_grupo_wa = pid == motor.HILO_WHATSAPP
     if not es_grupo_wa:
         with st.expander("🧠 Lo que recuerda de ti"):
@@ -166,6 +167,16 @@ with st.sidebar:
     if not es_grupo_wa and st.button("🗑️ Reiniciar relación", use_container_width=True):
         memoria.reiniciar(pid)
         st.rerun()
+
+# ---------- Acceso rápido a tus contactos (en el móvil el menú ☰ queda escondido) ----------
+with st.popover(f"📇 Contactos ({len(contactos) - 1}) · ahora: "
+                + ("Los de siempre" if pid == motor.HILO_WHATSAPP else PERSONAJES[pid]["nombre"]), use_container_width=True):
+    for k in contactos:
+        etiqueta = ("👥 Los de siempre (grupo)" if k == motor.HILO_WHATSAPP
+                    else f"{PERSONAJES[k]['nombre']} · {PERSONAJES[k].get('profesion') or PERSONAJES[k]['resumen'][:40]}")
+        if st.button(etiqueta, key=f"ir_{k}", use_container_width=True, disabled=(k == pid)):
+            ss.cambiar_contacto = k
+            st.rerun()
 
 for a_ in ss.pop("avisos", []):
     st.toast(a_)
@@ -435,11 +446,19 @@ if modo in ("llamada", "quedada", "grupo"):
                     else:
                         url = motor.url_foto_juntos(p)
                     for q in personas:
-                        memoria.guardar_mensaje(q["id"], "foto", url)
+                        if motor.es_conocido(q):
+                            memoria.guardar_mensaje(q["id"], "foto", url)
                     poner_vista(url)
                     ss.avisos = ["📸 ¡Foto guardada en vuestro chat!" +
                                  ("" if motor.aspecto_usuario() else " (Sube un selfie en ☰ → Tu aspecto para salir tú)")]
                     st.rerun()
+
+    nuevos_aqui = [q for q in personas if not motor.es_conocido(q)]
+    if modo == "grupo" and nuevos_aqui:
+        with st.popover("📱 Pedirle el número a alguien", use_container_width=True):
+            for q in nuevos_aqui:
+                if st.button(f"📱 A {q['nombre']}", key=f"num_{q['id']}", use_container_width=True):
+                    responder(f"*Me acerco a {q['nombre']} y le pido su número para seguir hablando*")
 
     grabacion = st.audio_input("🎙️ Pulsa, habla y vuelve a pulsar", key=f"mic_{pid}_{modo}")
     if grabacion:

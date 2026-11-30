@@ -300,37 +300,71 @@ NEGATIVO_FOTO = ("cartoon, anime, 3d render, illustration, airbrushed, plastic l
                  "extra fingers, bad hands, blurry, watermark, text, phone screen, user interface")
 
 
+# Todas las fotos se hacen con el MISMO modelo para que las caras cuadren.
+# Si el modelo bueno deja de estar disponible (p. ej. se acaba el saldo gratis), se baja de nivel
+# y se rehacen también las fotos de perfil con el nuevo modelo (la caché va por modelo).
+_MODOS_IMG = ["clave_modelo", "clave_flux", "gratis"]
+_ESTADO_IMG = {"modo": None, "hasta": 0}
+
+
+def modo_imagen():
+    import time as _t
+    clave = os.getenv("POLLINATIONS_API_KEY")
+    disponibles = (["clave_modelo"] if clave and MODELO_IMAGEN != "flux" else []) + (["clave_flux"] if clave else []) + ["gratis"]
+    if _ESTADO_IMG["modo"] in disponibles and _t.time() < _ESTADO_IMG["hasta"]:
+        return _ESTADO_IMG["modo"]
+    _ESTADO_IMG.update(modo=disponibles[0], hasta=0)
+    return disponibles[0]
+
+
+def _bajar_modo_imagen():
+    """El modo actual no funciona (sin saldo, modelo no permitido…): pasar al siguiente durante 6 horas."""
+    import time as _t
+    actual = modo_imagen()
+    siguiente = _MODOS_IMG[min(_MODOS_IMG.index(actual) + 1, len(_MODOS_IMG) - 1)]
+    _ESTADO_IMG.update(modo=siguiente, hasta=_t.time() + 6 * 3600)
+
+
+def _ruta_cache(url, modo):
+    return _CARPETA_IMG / (hashlib.md5(f"{url}|{modo}".encode()).hexdigest() + ".jpg")
+
+
+def _destino(url, modo):
+    if modo == "gratis":
+        return url
+    modelo = MODELO_IMAGEN if modo == "clave_modelo" else "flux"
+    return (url.replace("https://image.pollinations.ai/prompt/", "https://gen.pollinations.ai/image/")
+            .replace("model=flux", f"model={modelo}") + f"&key={os.getenv('POLLINATIONS_API_KEY')}"
+            + "&negative_prompt=" + quote(NEGATIVO_FOTO))
+
+
+def estado_imagenes():
+    return {"clave_modelo": f"✅ {MODELO_IMAGEN} con tu clave", "clave_flux": "✅ flux con tu clave",
+            "gratis": "🆓 servicio gratis (flux, con logo)"}[modo_imagen()]
+
+
 def imagen_local(url, intentos=4):
-    """Descarga la imagen (si no estaba ya) y devuelve la ruta del archivo, o None si falla.
-    Con POLLINATIONS_API_KEY usa la API con clave (más rápida, sin logo)."""
+    """Descarga la imagen (si no estaba ya) y devuelve la ruta del archivo, o None si falla."""
     import time as _t
     import requests
     _CARPETA_IMG.mkdir(parents=True, exist_ok=True)
-    ruta = _CARPETA_IMG / (hashlib.md5(url.encode()).hexdigest() + ".jpg")
-    if ruta.exists() and ruta.stat().st_size > 2000:
-        return str(ruta)
-    clave = os.getenv("POLLINATIONS_API_KEY")
-    destino = url
-    if clave:
-        destino = (url.replace("https://image.pollinations.ai/prompt/", "https://gen.pollinations.ai/image/")
-                   .replace("model=flux", f"model={MODELO_IMAGEN}") + f"&key={clave}"
-                   + "&negative_prompt=" + quote(NEGATIVO_FOTO))
     with _CANDADO_IMG:
-        if ruta.exists() and ruta.stat().st_size > 2000:  # otra petición la bajó mientras esperábamos
-            return str(ruta)
         for intento in range(intentos):
+            modo = modo_imagen()
+            ruta = _ruta_cache(url, modo)
+            if ruta.exists() and ruta.stat().st_size > 2000:
+                return str(ruta)
             try:
-                r = requests.get(destino, timeout=90)
+                r = requests.get(_destino(url, modo), timeout=90)
                 if r.ok and r.headers.get("content-type", "").startswith("image") and len(r.content) > 2000:
                     ruta.write_bytes(r.content)
                     return str(ruta)
+                if r.status_code in (400, 401, 402, 403, 404) and modo != "gratis":
+                    _bajar_modo_imagen()   # sin saldo o modelo no permitido: todas las fotos pasan al siguiente modo
+                    continue
                 espera = 16 if r.status_code == 429 else 4 * (intento + 1)
             except requests.RequestException:
                 espera = 4 * (intento + 1)
-            if clave and intento == 0 and MODELO_IMAGEN != "flux":  # si el modelo elegido falla, flux con clave
-                destino = destino.replace(f"model={MODELO_IMAGEN}", "model=flux")
-            elif clave and intento == 1:  # si la clave falla (sin saldo), el servicio gratis
-                destino = url
             _t.sleep(espera)
     return None
 
@@ -342,7 +376,7 @@ def imagen_lista(url):
     """Ruta de la imagen si ya está descargada; si no, None (sin esperar)."""
     if not url:
         return None
-    ruta = _CARPETA_IMG / (hashlib.md5(url.encode()).hexdigest() + ".jpg")
+    ruta = _ruta_cache(url, modo_imagen())
     return str(ruta) if ruta.exists() and ruta.stat().st_size > 2000 else None
 
 
@@ -732,6 +766,8 @@ def construir_prompt_grupo(personas, anfitrion, nombre_usuario, evento=None, for
 - Puedes empezar con una línea "Narrador: *...*" describiendo el ambiente (ruido, luz, olores, gente).
 - Los personajes hablan también ENTRE ELLOS: tienen sus dinámicas, bromas, secretos y tensiones (según sus fichas). No es una entrevista al usuario.
 - Si alguien del sitio aún no conoce al usuario, sus amigos pueden presentárselo si se conocen entre ellos.
+- Si {nombre_usuario} le pide el número a alguien y el trato ha sido normal o bueno, lo normal es que acepte y se lo dé
+  (añade [conocido: id]). Solo se niega si {nombre_usuario} ha sido borde o pesado.
 - No todos tienen que hablar siempre. Nunca hables ni actúes por {nombre_usuario}.
 - Frases naturales y habladas, sin emojis.
 - Si alguien tiene una relación con {nombre_usuario} (ver fichas), se nota: miradas, celos de broma, los demás les vacilan. Pero en grupo nadie sube el tono."""
