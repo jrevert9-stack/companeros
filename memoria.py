@@ -39,6 +39,7 @@ def _con():
     con.execute("CREATE TABLE IF NOT EXISTS momentos(id INTEGER PRIMARY KEY, personaje TEXT, texto TEXT, fecha TEXT)")
     con.execute("CREATE TABLE IF NOT EXISTS mundo_eventos(id INTEGER PRIMARY KEY, mundo TEXT, texto TEXT, fecha TEXT)")
     con.execute("CREATE TABLE IF NOT EXISTS personajes_extra(id TEXT PRIMARY KEY, datos TEXT)")
+    con.execute("CREATE TABLE IF NOT EXISTS caras(personaje TEXT PRIMARY KEY, semilla INTEGER, imagen TEXT, fecha TEXT)")
     con.execute("CREATE TABLE IF NOT EXISTS vinculos(a TEXT, b TEXT, tipo TEXT, fecha TEXT, PRIMARY KEY(a, b))")
     con.execute("CREATE TABLE IF NOT EXISTS secretos(id INTEGER PRIMARY KEY, texto TEXT, sobre TEXT, saben TEXT, fecha TEXT, destapado INTEGER DEFAULT 0)")
     con.execute("CREATE TABLE IF NOT EXISTS estado(personaje TEXT PRIMARY KEY)")
@@ -186,6 +187,22 @@ def actualizar_secreto(sid, saben=None, destapado=None):
             con.execute("UPDATE secretos SET destapado=? WHERE id=?", (destapado, sid))
 
 
+# ---------- Caras fijadas (la foto de perfil queda guardada para siempre) ----------
+def fijar_cara(personaje, semilla, imagen_bytes):
+    import base64
+    with _con() as con:
+        con.execute("INSERT OR REPLACE INTO caras(personaje, semilla, imagen, fecha) VALUES (?,?,?,?)",
+                    (personaje, int(semilla), base64.b64encode(imagen_bytes).decode(), _ahora()))
+
+
+def cara(personaje):
+    """(semilla, bytes de la imagen) o None."""
+    import base64
+    with _con() as con:
+        fila = con.execute("SELECT semilla, imagen FROM caras WHERE personaje=?", (personaje,)).fetchone()
+    return (fila[0], base64.b64decode(fila[1])) if fila else None
+
+
 def conocidos():
     with _con() as con:
         return {p for (p,) in con.execute("SELECT personaje FROM estado WHERE conocido=1")}
@@ -261,6 +278,7 @@ TABLAS = {"mensajes": ["personaje", "rol", "texto", "fecha"],
           "momentos": ["personaje", "texto", "fecha"],
           "mundo_eventos": ["mundo", "texto", "fecha"],
           "personajes_extra": ["id", "datos"],
+          "caras": ["personaje", "semilla", "imagen", "fecha"],
           "vinculos": ["a", "b", "tipo", "fecha"],
           "secretos": ["texto", "sobre", "saben", "fecha", "destapado"],
           "estado": ["personaje"] + list(CAMPOS_ESTADO)}

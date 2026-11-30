@@ -134,6 +134,22 @@ with st.sidebar:
         st.caption(f"Fotos: {motor.estado_imagenes()}")
     es_grupo_wa = pid == motor.HILO_WHATSAPP
     if not es_grupo_wa:
+        with st.expander(f"🙂 La cara de {PERSONAJES[pid]['nombre']}"):
+            st.caption("Su cara queda fijada y guardada con tu partida: no cambia aunque reinicies o actualices el juego.")
+            cand = ss.get(f"cara_cand_{pid}")
+            if cand and cand[1]:
+                st.image(cand[1], width=160, caption="Propuesta")
+                if st.button("📌 Fijar esta cara", key=f"fijar_{pid}", use_container_width=True):
+                    motor.fijar_cara_elegida(PERSONAJES[pid], cand[0], cand[1])
+                    ss.pop(f"cara_cand_{pid}", None)
+                    ss.avisos = [f"📌 Cara de {PERSONAJES[pid]['nombre']} fijada"]
+                    st.rerun()
+            if st.button("🎲 Ver otra cara", key=f"otra_{pid}", use_container_width=True):
+                with st.spinner("Generando otra cara…"):
+                    ss[f"cara_cand_{pid}"] = motor.probar_cara(PERSONAJES[pid])
+                if not ss[f"cara_cand_{pid}"][1]:
+                    st.warning("No ha cargado; prueba otra vez en un momento.")
+                st.rerun()
         with st.expander("🧠 Lo que recuerda de ti"):
             rs = memoria.recuerdos(pid)
             st.write("\n".join(f"- {r}" for r in rs) if rs else "Todavía nada.")
@@ -252,7 +268,7 @@ if es_grupo_wa:
             continue
         quien, _, texto_m = m["content"].partition(": ")
         q = por_nombre.get(quien)
-        av = (motor.imagen_en_segundo_plano(motor.url_avatar(q)) if q else None) or "💬"
+        av = (motor.avatar_ruta(q) if q else None) or "💬"
         with st.chat_message("assistant", avatar=av):
             st.markdown(f"**{quien}**  \n{texto_m}")
     escrito = st.chat_input("Escribe al grupo…")
@@ -273,7 +289,7 @@ if es_grupo_wa:
 
 p = PERSONAJES[pid]
 # El avatar se descarga por detrás: mientras tanto se ve un emoji y el chat no espera
-AVATAR = motor.imagen_en_segundo_plano(motor.url_avatar(p)) or ("👩" if p.get("genero") == "f" else "🧑")
+AVATAR = motor.avatar_ruta(p) or ("👩" if p.get("genero") == "f" else "🧑")
 modo = ss.get("modo") if ss.get("modo_pid") == pid else None
 
 # ---------- Cabecera ----------

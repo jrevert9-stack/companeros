@@ -252,8 +252,9 @@ def url_foto(p, escena, ancho=768, alto=1024, semilla_extra="", con_lugar=True, 
 
 
 def _semilla(p, extra=""):
-    """Misma semilla base para cada personaje (ayuda a que su cara se repita)."""
-    base = zlib.crc32(p["id"].encode()) % 1_000_000
+    """Misma semilla base para cada personaje (ayuda a que su cara se repita). Si tiene cara fijada, la suya."""
+    fijada = memoria.cara(p["id"]) if p.get("id", "").isidentifier() else None
+    base = fijada[0] if fijada else zlib.crc32(p["id"].encode()) % 1_000_000
     return base + (zlib.crc32(str(extra).encode()) % 5 if extra else 0)
 
 
@@ -396,9 +397,46 @@ def imagen_en_segundo_plano(url):
     return None
 
 
-def url_avatar(p):
-    return url_foto(p, "close-up portrait looking at the camera, friendly expression, neutral background",
-                    ancho=320, alto=320, con_lugar=False)
+# El retrato de perfil usa un texto FIJO que no se toca nunca, para que mis cambios de estilo no cambien caras.
+ESTILO_RETRATO = ("Ultra-realistic portrait photograph, natural light, true-to-life details, sharp focus on the eyes, "
+                  "shallow depth of field, everyday casual clothes, close-up, looking at the camera, friendly expression, "
+                  "neutral background")
+
+
+def url_avatar(p, semilla=None):
+    semilla = semilla if semilla is not None else _semilla(p)
+    return _url_imagen(f"{ESTILO_RETRATO}. {_descripcion_fisica(p)}", 320, 320, semilla)
+
+
+_CARPETA_CARAS = Path(os.getenv("CARPETA_IMAGENES", "/tmp/companeros_img")) / "caras"
+
+
+def avatar_ruta(p):
+    """Foto de perfil: si está fijada, siempre la misma (viene de tu partida guardada).
+    Si no, se genera y se FIJA sola la primera vez, para que no vuelva a cambiar."""
+    fijada = memoria.cara(p["id"])
+    if fijada:
+        _CARPETA_CARAS.mkdir(parents=True, exist_ok=True)
+        ruta = _CARPETA_CARAS / f"{p['id']}_{fijada[0]}.jpg"
+        if not ruta.exists():
+            ruta.write_bytes(fijada[1])
+        return str(ruta)
+    url = url_avatar(p)
+    lista = imagen_en_segundo_plano(url)
+    if lista:
+        memoria.fijar_cara(p["id"], _semilla(p), Path(lista).read_bytes())
+        return avatar_ruta(p)
+    return None
+
+
+def probar_cara(p):
+    """Genera una cara alternativa (otra semilla). Devuelve (semilla, ruta) o (semilla, None) si no cargó."""
+    semilla = random.randint(1, 999_999)
+    return semilla, imagen_local(url_avatar(p, semilla))
+
+
+def fijar_cara_elegida(p, semilla, ruta):
+    memoria.fijar_cara(p["id"], semilla, Path(ruta).read_bytes())
 
 
 def url_vista(p, descripcion, modo, turno_n=0):
