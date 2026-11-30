@@ -426,21 +426,48 @@ def historias(p):
 # =====================================================================
 #                 Voz (edge-tts, voces neuronales gratis)
 # =====================================================================
+# Abreviaturas de chat -> cómo se dicen en voz alta
+_HABLADO = [
+    (r"\b(q|k)\b", "que"), (r"\b(xq|pq|porq)\b", "porque"), (r"\b(tb|tmb|tmbn)\b", "también"),
+    (r"\bxfa\b", "por favor"), (r"\bpls\b", "porfa"), (r"\bdnd\b", "dónde"), (r"\bxd+\b", ""),
+    (r"\bmñn\b", "mañana"), (r"\bfinde\b", "finde"), (r"\bbss\b", "besos"), (r"\bbs\b", "besos"),
+    (r"\bd\b", "de"), (r"\bx\b", "por"), (r"\bok\b", "vale"), (r"\bomg\b", "madre mía"),
+    (r"\btqm\b", "te quiero mucho"), (r"\bntp\b", "no te preocupes"), (r"\bvdd\b", "verdad"),
+]
+
+
 def limpiar_para_voz(texto):
-    texto = re.sub(r"\*[^*]*\*", "", texto)                       # acciones *entre asteriscos*
-    texto = re.sub(r"[\U0001F300-\U0001FAFF☀-➿]", "", texto)  # emojis
-    return texto.strip()
+    """Convierte texto de chat en algo que suena natural al decirlo en voz alta."""
+    texto = re.sub(r"\*[^*]*\*", " ", texto)                                  # acciones *entre asteriscos*
+    texto = re.sub(r"[\U0001F300-\U0001FAFF\u2600-\u27BF\uFE0F\u200D]", "", texto)  # emojis
+    texto = re.sub(r"\b[jJ][aAeEiI]([jJ][aAeEiI])+[jJ]?\b", "ja, ja", texto)    # jajajaja -> risa corta
+    texto = re.sub(r"\b[mM]{2,}\b", "mmm", texto)
+    for patron, dicho in _HABLADO:
+        texto = re.sub(patron, dicho, texto, flags=re.I)
+    texto = re.sub(r"([!?¿¡])\1+", r"\1", texto)                              # !!!! -> !
+    texto = re.sub(r"\.{2,}|…", "… ", texto)                                   # puntos suspensivos = pausa
+    texto = re.sub(r"\b([A-ZÁÉÍÓÚÑ]{2,})\b", lambda m: m.group(1).capitalize(), texto)  # GRITOS -> normal
+    texto = re.sub(r"\s*\n+\s*", ". ", texto)                                  # saltos de línea = pausa
+    return re.sub(r"\s{2,}", " ", texto).strip(" .")
+
+
+def ritmo(p):
+    """Velocidad al hablar según la edad y el carácter (la gente joven habla más rápido)."""
+    if p.get("ritmo"):
+        return p["ritmo"]
+    edad = p.get("edad", 30)
+    return "+10%" if edad < 26 else "+6%" if edad < 36 else "+2%" if edad < 50 else "-4%" if edad < 65 else "-8%"
 
 
 def voz_de(texto, p):
-    """Voz propia de cada personaje (voz + tono, para que no suenen todos iguales)."""
-    return voz_mp3(texto, p.get("voz", "es-ES-ElviraNeural"), p.get("tono"))
+    """Voz propia de cada personaje (voz + tono + ritmo, para que no suenen todos iguales)."""
+    return voz_mp3(texto, p.get("voz", "es-ES-ElviraNeural"), p.get("tono"), ritmo(p))
 
 
 ESTADO_VOZ = {"error": None}
 
 
-def voz_mp3(texto, voz, tono=None):
+def voz_mp3(texto, voz, tono=None, velocidad=None):
     """Voz neuronal (edge-tts); si falla o devuelve vacío, gTTS; si todo falla, None (y se apunta el error)."""
     texto = limpiar_para_voz(texto)
     if not texto:
@@ -451,6 +478,8 @@ def voz_mp3(texto, voz, tono=None):
         async def _gen():
             buf = io.BytesIO()
             opciones = {"pitch": tono} if tono else {}
+            if velocidad:
+                opciones["rate"] = velocidad
             async for trozo in edge_tts.Communicate(texto, voz, **opciones).stream():
                 if trozo["type"] == "audio":
                     buf.write(trozo["data"])
@@ -485,12 +514,18 @@ ESTÁIS HABLANDO POR CHAT (como WhatsApp).
 - De vez en cuando (no siempre) puedes mandar una nota de voz en vez de texto: añade [audio] y escribe lo que dices, hablado y natural.""",
     "llamada": """
 ESTÁIS EN VIDEOLLAMADA: hablas en voz alta, frases naturales y cortas (1-3), sin emojis.
+- Habla como en una conversación REAL, no como un texto escrito: frases cortas, alguna muletilla de vez en cuando
+  ("bueno", "o sea", "mmm", "¿sabes?", "a ver", "oye"), alguna frase que se corta o se corrige ("es que… bueno, da igual"),
+  risas cortas, preguntas rápidas. Nada de listas ni frases largas y perfectas.
 Puedes describir muy brevemente un gesto tuyo entre *asteriscos* (no se lee en voz alta).
 AÑADE SIEMPRE [vista: descripción en inglés de cómo te ve ahora en la cámara: expresión, gesto, qué haces].""",
     "quedada": """
 ESTÁIS JUNTOS EN PERSONA, CARA A CARA, en el lugar indicado. No es una llamada: os veis, os oís, compartís el espacio.
 - Empieza con una narración breve entre *asteriscos* de lo que haces (gestos, miradas, moverte, el ambiente: ruido, olor, luz). Después, lo que dices en voz alta (1-3 frases naturales, sin emojis).
 - El usuario también puede describir acciones entre *asteriscos*: reacciona a ellas.
+- Habla como en una conversación REAL, no como un texto escrito: frases cortas, alguna muletilla de vez en cuando
+  ("bueno", "o sea", "mmm", "¿sabes?", "a ver", "oye"), alguna frase que se corta o se corrige ("es que… bueno, da igual"),
+  risas cortas, preguntas rápidas. Nada de listas ni frases largas y perfectas.
 - Puedes proponer cosas (pedir algo, ir a otro sitio, dar un paseo). Si cambiáis de sitio, usa [lugar: clave].
 - Abrazos, ir de la mano o un beso son posibles si la relación lo permite, pero nada sexual.
 AÑADE SIEMPRE [vista: descripción en inglés de lo que el usuario ve ahora mismo con sus ojos: tu expresión, postura, gesto y lo que hay alrededor]. En momentos íntimos, la vista muestra solo tu cara, una mirada o un gesto romántico, siempre con ropa.""",

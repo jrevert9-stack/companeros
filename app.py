@@ -52,8 +52,8 @@ PERSONAJES = motor.cargar_personajes()
 
 
 @st.cache_data(show_spinner=False, max_entries=200)
-def voz_cache(texto, voz, tono=None):
-    return motor.voz_mp3(texto, voz, tono)
+def voz_cache(texto, voz, tono=None, velocidad=None):
+    return motor.voz_mp3(texto, voz, tono, velocidad)
 
 
 def foto(url, aviso=None):
@@ -292,7 +292,7 @@ def enviar(texto, modo_envio="chat", imagen=None):
                 time.sleep(min(0.3 + len(parte) / 90, 1.0))
                 hueco.markdown(parte if not r["audio"] else "🎤 Nota de voz")
         if ss.voz and not r["audio"]:
-            ss.audio_chat = voz_cache(r["texto"], p["voz"], p.get("tono"))
+            ss.audio_chat = voz_cache(r["texto"], p["voz"], p.get("tono"), motor.ritmo(p))
     else:
         ss.ultima_narracion, ss.ultima_habla = r["narracion"], r["habla"]
         if r["vista"] and motor.escena_apta(r["vista"]):
@@ -568,7 +568,7 @@ for i, m in enumerate(historial):
         if rol == "foto":
             foto_que_llega(contenido, f"📷 {p['nombre']} te está enviando una foto…")
         elif rol == "nota_voz":
-            audio = voz_cache(contenido, p["voz"], p.get("tono"))
+            audio = voz_cache(contenido, p["voz"], p.get("tono"), motor.ritmo(p))
             if audio:
                 st.audio(audio, format="audio/mp3")
             with st.expander("🎤 Nota de voz · ver texto"):
