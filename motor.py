@@ -226,9 +226,10 @@ def conexion(p):
 # =====================================================================
 # Estilo de foto con palabras neutras de fotografía (antes había palabras como "skin" o "nudity",
 # que hacían saltar el filtro de seguridad del generador aunque la escena fuera normal).
-ESTILO_FOTO = ("Ultra-realistic candid photograph, shot on iPhone 15 Pro, natural light, true-to-life details, "
-               "small natural imperfections, sharp focus on the eyes, realistic hands, shallow depth of field, "
-               "no retouching, documentary style, everyday casual clothes")
+ESTILO_FOTO = ("Real-life candid photograph of a real person, shot on iPhone 15 Pro, natural light, true-to-life details, "
+               "small natural imperfections, natural facial asymmetry, sharp focus on the eyes, realistic hands, "
+               "realistic proportions, shallow depth of field, no retouching, no filters, documentary style, "
+               "everyday casual clothes")
 
 # Si la escena que pide la IA es sugerente, no se pide foto nueva (se mantiene la anterior):
 # las imágenes del juego son siempre de situaciones cotidianas.
@@ -271,7 +272,8 @@ def _descripcion_fisica(p, nombre_en_prompt=False):
 
 def _evitar(personas):
     """Qué NO debe dibujar el generador. El modelo gratis actual (zimage) tiende a hacer caras asiáticas."""
-    evitar = "cartoon, anime, 3d render, illustration, deformed face, extra fingers, blurry, text, watermark, phone screen"
+    evitar = ("cartoon, anime, 3d render, CGI, illustration, painting, doll-like, plastic look, airbrushed, over-smoothed, "
+              "beauty filter, deformed face, extra fingers, blurry, text, signature, watermark, phone screen")
     asiaticos = any(re.search(r"\b(Japanese|Chinese|Korean|Asian)\b", q.get("origen", "")) for q in personas)
     if not asiaticos:
         evitar += ", asian, east asian features, chinese, korean, japanese, monolid eyes"
@@ -310,7 +312,10 @@ import threading
 _CARPETA_IMG = Path(os.getenv("CARPETA_IMAGENES", "/tmp/companeros_img"))
 # Sin clave el servicio gratis solo admite una petición a la vez; con clave, varias.
 _CANDADO_IMG = threading.Semaphore(3 if os.getenv("POLLINATIONS_API_KEY") else 1)
+# "flux" (barato) o "klein" (FLUX.2 Klein: más realista, ~5 veces más caro en créditos).
 MODELO_IMAGEN = os.getenv("MODELO_IMAGEN", "flux")
+if MODELO_IMAGEN.lower() in ("zimage", "z-image", "tongyi-mai/z-image-turbo"):
+    MODELO_IMAGEN = "flux"  # zimage tiende a dibujar caras asiáticas aunque se pida otro origen: no se usa
 # Con clave puedes probar MODELO_IMAGEN = "zimage" (muy realista).
 NEGATIVO_FOTO = ("cartoon, anime, 3d render, illustration, airbrushed, plastic look, deformed face, asymmetric eyes, "
                  "extra fingers, bad hands, blurry, watermark, text, phone screen, user interface")
@@ -354,7 +359,7 @@ def _destino(url, modo):
 
 
 def estado_imagenes():
-    return {"clave_modelo": f"✅ {MODELO_IMAGEN} con tu clave", "clave_flux": "✅ flux con tu clave",
+    return {"clave_modelo": f"✅ {MODELO_IMAGEN} con tu clave (máximo realismo)", "clave_flux": "✅ flux con tu clave",
             "gratis": "🆓 servicio gratis (flux, con logo)"}[modo_imagen()]
 
 
@@ -412,14 +417,15 @@ def imagen_en_segundo_plano(url):
 
 
 # El retrato de perfil usa un texto FIJO que no se toca nunca, para que mis cambios de estilo no cambien caras.
-ESTILO_RETRATO = ("Ultra-realistic portrait photograph, natural light, true-to-life details, sharp focus on the eyes, "
-                  "shallow depth of field, everyday casual clothes, close-up, looking at the camera, friendly expression, "
-                  "neutral background")
+ESTILO_RETRATO = ("Real-life portrait photograph of a real person, natural window light, true-to-life details, "
+                  "natural facial asymmetry and small imperfections, sharp focus on the eyes, shallow depth of field, "
+                  "no retouching, no filters, everyday casual clothes, close-up, looking at the camera, "
+                  "friendly expression, neutral background")
 
 
 def url_avatar(p, semilla=None):
     semilla = semilla if semilla is not None else _semilla(p)
-    return _url_imagen(f"{ESTILO_RETRATO}. {_descripcion_fisica(p)}", 320, 320, semilla, [p])
+    return _url_imagen(f"{ESTILO_RETRATO}. {_descripcion_fisica(p)}", 512, 512, semilla, [p])
 
 
 _CARPETA_CARAS = Path(os.getenv("CARPETA_IMAGENES", "/tmp/companeros_img")) / "caras"
