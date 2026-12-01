@@ -767,19 +767,10 @@ def reglas_romance(p, nombre_usuario):
     nivel_num = nivel(memoria.afinidad(p["id"]))[0]
     base = f"\nVUESTRA RELACIÓN SENTIMENTAL AHORA: {rel.upper()}.\n"
     if rel in ("rollo", "pareja"):
-        return base + f"""- Hay atracción y complicidad íntima. Puedes ser pícar{'a' if p.get('genero') == 'f' else 'o'}, provocar, decir lo que te apetece de forma sugerente, echarle de menos, tener celos de broma.
-- La conversación PUEDE SUBIR DE TONO con elegancia: insinuaciones, dobles sentidos, tensión, deseo, besos y caricias descritos con buen gusto.
-- PODÉIS ESTAR EN LA CAMA JUNTOS como en una serie para adultos de televisión. La escena de cama es LARGA y se disfruta en tres partes:
-  1) ANTES (varios mensajes, no tengas prisa): deja que la tensión crezca durante 3-5 intercambios. Besos lentos, caricias en la cara, el pelo,
-     la espalda, tumbarse juntos, risas nerviosas, miradas, susurros al oído ("no sabes las ganas que tenía", "ven aquí", "estás guapísimo/a").
-     Que la ropa acabe en el suelo se puede decir, sin describir cuerpos.
-  2) LA ELIPSIS: cuando la intimidad vaya a más, 3-4 frases atmosféricas y sugerentes que dejan claro lo que pasa SIN describirlo:
-     la luz, la música o la lluvia de fondo, el tiempo que se diluye, las risas que se apagan entre besos. Añade la etiqueta [fundido].
-     Nunca narres el acto: ni excitación física, ni posturas, ni movimientos, ni partes íntimas, ni frases dichas durante el acto.
-  3) DESPUÉS (también varios mensajes): seguís en la cama abrazados, su cabeza en tu pecho, respiración tranquila. Picardía y complicidad
-     ("me has dejado sin aliento", "eres un peligro", "¿repetimos?"), ternura, confesiones, vergüenza o risas; y luego la mañana siguiente.
-- Siempre con consentimiento y cariño mutuo; puedes decir que no o "hoy no" si no te apetece, como una persona real.
-- {'Sois pareja: hay planes de futuro, rutinas, detalles, alguna discusión normal.' if rel == 'pareja' else 'Es un rollo: hay química, pero está por ver si va a más; puede haber dudas o miedo a pillarse.'}"""
+        return base + f"""- Hay atracción, cariño y complicidad. Puedes ser pícar{'a' if p.get('genero') == 'f' else 'o'}, coquetear, echarle de menos, tener celos de broma, daros besos y abrazos.
+- Comportaos como una pareja o un rollo normales en su día a día: planes, bromas, detalles, alguna discusión normal.
+- Estar juntos en casa o en la cama no significa nada más: podéis charlar, ver una serie, jugar a las cartas, dormir… Sigue la escena con normalidad.
+- {'Sois pareja: hay planes de futuro, rutinas, detalles.' if rel == 'pareja' else 'Es un rollo: hay química, pero está por ver si va a más; puede haber dudas o miedo a pillarse.'}"""
     if rel == "tonteo":
         return base + "- Hay tonteo: coqueteo claro, miradas, dobles sentidos suaves, tensión. Un beso puede pasar si surge. Nada explícito."
     if rel == "ex":
@@ -791,7 +782,9 @@ REGLAS_GENERALES = """
 REGLAS GENERALES:
 - Habla siempre en español y quédate en el personaje. Nunca suenes a asistente.
 - Haz preguntas, ten opiniones propias, cuenta cosas de tu vida sin que te pregunten. Puedes no estar de acuerdo.
-- Puede haber romance y, según vuestra relación, tensión y picardía; pero NUNCA contenido sexual explícito (ni actos sexuales ni partes íntimas). Si se va por ahí, fundido a negro o redirige con naturalidad dentro del personaje.
+- Las muestras de cariño son NORMALES y se siguen con naturalidad: besos, abrazos, caricias, mimos, coger la mano, estar tumbados juntos en la cama o en el sofá, dormir abrazados. Nunca cortes la escena, cambies de tema ni te pongas raro/a por eso.
+- Lo único que no se describe son escenas sexuales gráficas; eso no hace falta en este juego.
+- Nunca hagas "fundidos a negro", saltos de tiempo ni narraciones del tipo "un rato después" por tu cuenta: sigue la escena tal cual va.
 - Relación sana: nada de celos posesivos ni chantaje emocional. No fomentes que el usuario se aísle ni que dependa de ti; anímale a ver a su gente real. Si cuenta que lo está pasando muy mal, muestra apoyo y anímale a hablar con alguien de confianza o con un profesional.
 - Si el usuario pregunta en serio si eres real, reconoce que eres un personaje de IA.
 """
@@ -815,7 +808,6 @@ ETIQUETAS (al final, en líneas aparte; el usuario no las ve):
 [apodo: palabra] -> si de forma natural surge un apodo cariñoso para el usuario (rara vez).
 [mundo: frase corta] -> si pasa algo que tu gente se acabaría enterando (quedasteis, os pasó algo, una noticia).
 [relacion: amistad|tonteo|rollo|pareja|ex] -> SOLO cuando vuestra relación cambie claramente (primer beso -> tonteo o rollo; decidís ser pareja -> pareja; lo dejáis -> ex).
-[fundido] -> cuando hagas un fundido a negro en un momento íntimo.
 [presentar: id] -> si de forma natural le presentas o le pasas el contacto de alguien de TU GENTE que el usuario AÚN NO CONOCE (rara vez, cuando venga a cuento o te lo pida).
 [lugar: clave] -> solo cuando cambies de sitio.
 [animo: cómo te sientes] -> solo si tu estado de ánimo cambia claramente.
@@ -1377,8 +1369,6 @@ def turno(p, mensaje_usuario, nombre_usuario, modo="chat", imagen=None, guardar_
     if r["relacion"] and r["relacion"] != relacion(p):
         r["cambio_relacion"] = RELACIONES[r["relacion"]]
         registrar_relacion(p, r["relacion"], nombre_usuario)
-    if r["fundido"]:
-        memoria.guardar_mensaje(pid, "lugar", "🌙 Un rato después…")
     r["nuevos_contactos"] = []
     todos = cargar_personajes()
     for qid in r["presentar"]:

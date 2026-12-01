@@ -326,8 +326,6 @@ def enviar(texto, modo_envio="chat", imagen=None):
         avisos.append(f"📍 Ahora: {r['cambio_lugar']}")
     if r.get("cambio_relacion"):
         avisos.append(f"Vuestra relación ahora: {r['cambio_relacion']}")
-    if r.get("fundido"):
-        avisos.append("🌙 Fundido a negro…")
     avisos += [f"🤝 {p['nombre']} te ha pasado el contacto de {n}: ya está en tus contactos" for n in r.get("nuevos_contactos", [])]
     if r["subio"]:
         avisos.append("🎉 ¡Nivel nuevo! Historia desbloqueada y foto de regalo.")
